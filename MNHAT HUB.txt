@@ -1,0 +1,192 @@
+-- Hiển thị tên "MINHNHAT HUB" trên màn hình
+
+local player = game.Players.LocalPlayer
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "MinhNhatHubGUI"
+screenGui.Parent = player:WaitForChild("PlayerGui")
+
+local textLabel = Instance.new("TextLabel")
+textLabel.Size = UDim2.new(0, 300, 0, 50)
+textLabel.Position = UDim2.new(0.5, -150, 0, 60)
+textLabel.BackgroundTransparency = 0.5
+textLabel.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+textLabel.TextColor3 = Color3.fromRGB(0, 255, 127)
+textLabel.Font = Enum.Font.SourceSansBold
+textLabel.TextScaled = true
+textLabel.Text = "MINHNHAT HUB"
+textLabel.Parent = screenGui
+
+-- Tự động tắt sau 5 giây
+delay(5, function()
+    screenGui:Destroy()
+end)
+
+-- Script giảm lag cho Roblox: The Strongest Battlegrounds
+-- Chạy trên Delta Executor
+
+-- Xóa các hiệu ứng không cần thiết
+for _, v in pairs(game.Lighting:GetChildren()) do
+    v:Destroy()
+end
+
+-- Giảm chất lượng đồ họa
+game.Lighting.GlobalShadows = false
+game.Lighting.FogEnd = 1000000
+game.Lighting.Brightness = 1
+
+-- Xóa các particle và decal
+for _, v in pairs(game:GetDescendants()) do
+    if v:IsA("ParticleEmitter") or v:IsA("Trail") or v:IsA("Explosion") then
+        v:Destroy()
+    elseif v:IsA("Decal") then
+        v.Transparency = 1
+    end
+end
+
+clearEffects(game.Workspace)
+clearEffects(game.Players.LocalPlayer.Character or game.Workspace:FindFirstChild(game.Players.LocalLPlayer.Name))
+
+-- Tắt hiệu ứng nước
+game.Workspace.Terrain.WaterWaveSize = 0
+game.Workspace.Terrain.WaterWaveSpeed = 0
+game.Workspace.Terrain.WaterReflectance = 0
+game.Workspace.Terrain.WaterTransparency = 1
+
+-- Tắt âm thanh nền
+for _, s in pairs(game:GetService("SoundService"):GetChildren()) do
+    if s:IsA("Sound") then
+        s.Volume = 0
+    end
+end
+
+-- Thông báo hoàn tất
+game.StarterGui:SetCore("SendNotification", {
+    Title = "Đã giảm lag!",
+    Text = "Script đã được kích hoạt để giảm lag.",
+    Duration = 5
+})
+
+-- Script fix lag cho Roblox (chạy ở LocalScript)
+-- Cách dùng: Dán vào LocalScript trong StarterPlayerScripts hoặc dùng Executor nếu bạn chơi public
+
+local function removeEffects()
+    -- Xoá các ParticleEmitter, Trail, Smoke, Fire, Sparkles
+    for _,v in ipairs(game:GetDescendants()) do
+        if v:IsA("ParticleEmitter") or v:IsA("Trail") or v:IsA("Smoke") or v:IsA("Fire") or v:IsA("Sparkles") then
+            v.Enabled = false
+        end
+    end
+end
+
+local function lowerGraphics()
+    -- Giảm chất lượng Graphics
+    if settings().RenderingQualityLevel then
+        settings().RenderingQualityLevel = Enum.QualityLevel.Level01
+    end
+    if settings().RenderingFrameRate then
+        settings().RenderingFrameRate = 30
+    end
+end
+
+local function removeTextures()
+    -- Xoá hoặc giảm Texture
+    for _,v in ipairs(game:GetDescendants()) do
+        if v:IsA("Texture") or v:IsA("Decal") then
+            v.Transparency = 1
+        end
+    end
+end
+
+local function optimize()
+    removeEffects()
+    lowerGraphics()
+    removeTextures()
+    -- Giảm âm thanh không cần thiết
+    for _,v in ipairs(game:GetDescendants()) do
+        if v:IsA("Sound") then
+            v.Volume = 1.0
+        end
+    end
+end
+
+-- Chạy tối ưu mỗi 10 giây
+while true do
+    pcall(optimize)
+    wait(10)
+end
+
+-- Tắt hiệu ứng ánh sáng, đổ bóng, bloom, blur
+for _, v in pairs(lighting:GetChildren()) do
+    if v:IsA("BloomEffect") or v:IsA("BlurEffect") or v:IsA("SunRaysEffect") then
+        v.Enabled = false
+    end
+end
+
+-- Script giảm hiệu ứng chiêu thức nhân vật trong Roblox
+local function reduceEffects(object)
+    -- Giảm ParticleEmitter
+    for _, particle in ipairs(object:GetDescendants()) do
+        if particle:IsA("ParticleEmitter") then
+            particle.Rate = particle.Rate * 0.2 -- giảm số lượng hạt xuống 20%
+            particle.Lifetime = NumberRange.new(math.max(particle.Lifetime.Min * 0.5, 0.1), math.max(particle.Lifetime.Max * 0.5, 0.2))
+            particle.Size = NumberSequence.new(particle.Size.Keypoints[1].Value * 0.5)
+        end
+        -- Giảm hiệu ứng ánh sáng
+        if particle:IsA("Light") then
+            particle.Brightness = particle.Brightness * 0.3
+            particle.Range = particle.Range * 0.5
+        end
+        -- Giảm hiệu ứng Trail
+        if particle:IsA("Trail") then
+            particle.Lifetime = math.max(particle.Lifetime * 0.5, 0.1)
+        end
+    end
+end
+
+-- Áp dụng cho tất cả chiêu thức trong Workspace
+for _, skill in ipairs(workspace:GetDescendants()) do
+    if skill:IsA("Model") or skill:IsA("Folder") then
+        reduceEffects(skill)
+    end
+end
+
+-- Áp dụng khi nhân vật dùng chiêu (thường trong LocalScript)
+local player = game.Players.LocalPlayer
+player.CharacterAdded:Connect(function(character)
+    character.ChildAdded:Connect(function(child)
+        reduceEffects(child)
+    end)
+end)
+
+-- Script này sẽ tìm tất cả các nút (Button) trong giao diện và tắt mọi hiệu ứng khi nhấn
+
+local player = game.Players.LocalPlayer
+local gui = player:WaitForChild("PlayerGui")
+
+-- Hàm để loại bỏ hiệu ứng từ nút
+local function removeButtonEffects(button)
+    -- Xóa mọi sự kiện hiệu ứng có thể có
+    for _, conn in ipairs(getconnections(button.MouseButton1Down)) do
+        conn:Disable()
+    end
+    for _, conn in ipairs(getconnections(button.MouseButton1Up)) do
+        conn:Disable()
+    end
+    -- Nếu có Tween hoặc Animation, hãy dừng lại
+    if button:FindFirstChildOfClass("Tween") then
+        button:FindFirstChildOfClass("Tween"):Cancel()
+    end
+end
+
+-- Tìm tất cả các button trong giao diện
+for _, descendant in pairs(gui:GetDescendants()) do
+    if descendant:IsA("TextButton") or descendant:IsA("ImageButton") then
+        removeButtonEffects(descendant)
+        -- Có thể thêm sự kiện mới để thay thế nếu cần
+        descendant.MouseButton1Down:Connect(function()
+            -- Không có hiệu ứng, chỉ thực hiện hành động
+        end)
+    end
+end
+
+
